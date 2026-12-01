@@ -19,7 +19,7 @@ jobs:
   auto_tag:
     name: Tag Releases
     if: (github.event_name == 'push' && github.ref_type == 'branch') || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
 
   fmt:
     name: Check formatting
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - uses: docker://docker.io/tamasfe/taplo:latest
@@ -42,7 +42,7 @@ jobs:
 
   test:
     name: Test on Rust stable
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Install latest Rust toolchain
@@ -57,7 +57,7 @@ jobs:
 
   check_wasm32:
     name: Check on WASM
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Install latest Rust toolchain
@@ -70,7 +70,7 @@ jobs:
 
   toml_test:
     name: Run toml-test
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Install latest Rust toolchain
@@ -90,7 +90,7 @@ jobs:
 
   test-msrv-lib:
     name: Test libraries with MSRV
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Install latest Rust toolchain
@@ -105,7 +105,7 @@ jobs:
 
   test-msrv-bin:
     name: Test binaries with MSRV
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Install latest Rust toolchain
@@ -120,7 +120,7 @@ jobs:
 
   test-msrv-wasm:
     name: Test WASM with MSRV
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Install latest Rust toolchain

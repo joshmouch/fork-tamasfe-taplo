@@ -13,7 +13,7 @@ on:
 jobs:
   wait_for_ci:
     name: Wait for CI Workflow
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - name: Wait for CI
         uses: lewagon/wait-on-check-action@v1.3.4
@@ -25,7 +25,7 @@ jobs:
           wait-interval: 10
 
   get_version:
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     outputs:
       cli: ${{ steps.cli.outputs.version || '' }}
@@ -43,7 +43,7 @@ jobs:
 
   cargo_publish_taplo:
     name: Cargo publish taplo
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -64,7 +64,7 @@ jobs:
 
   cargo_publish_taplo_cli:
     name: Cargo publish taplo-cli
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo-cli-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -85,7 +85,7 @@ jobs:
 
   cargo_publish_taplo_common:
     name: Cargo publish taplo-common
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo-common-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -106,7 +106,7 @@ jobs:
 
   cargo_publish_taplo_lsp:
     name: Cargo publish taplo-lsp
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo-lsp-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -127,7 +127,7 @@ jobs:
 
   cargo_publish_lsp_async_stub:
     name: Cargo publish lsp-async-stub
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-lsp-async-stub-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -148,7 +148,7 @@ jobs:
 
   npm_publish_taplo_core:
     name: NPM publish @taplo/core
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo__core-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -175,7 +175,7 @@ jobs:
 
   npm_publish_taplo_cli:
     name: NPM publish @taplo/cli
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo__cli-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -205,7 +205,7 @@ jobs:
 
   npm_publish_taplo_lsp:
     name: NPM publish @taplo/lsp
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo__lsp-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -235,7 +235,7 @@ jobs:
 
   npm_publish_taplo_lib:
     name: NPM publish @taplo/lib
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo__lib-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -265,7 +265,7 @@ jobs:
 
   build_cli_windows:
     name: ${{ matrix.triple }}
-    runs-on: windows-latest
+    runs-on: ai-fleet-windows
     needs: ["wait_for_ci"]
     if: startsWith(github.ref, 'refs/tags/release-taplo-cli-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     strategy:
@@ -309,7 +309,7 @@ jobs:
 
   build_cli_linux_musl:
     name: Build linux executables
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     needs: ["wait_for_ci", "get_version"]
     if: startsWith(github.ref, 'refs/tags/release-taplo-cli-0') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
     steps:
@@ -397,7 +397,7 @@ jobs:
       - "build_cli_windows"
       - "build_cli_linux_musl"
       - "build_cli_macos"
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     env:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -416,7 +416,7 @@ jobs:
     name: Publish VSCode Extension
     needs: ["wait_for_ci", "get_version"]
     if: startsWith(github.ref, 'refs/tags/release-even-better-toml-') || contains(fromJSON('["workflow_dispatch", "pull_request"]'), github.event_name)
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     steps:
       - uses: actions/checkout@v4
       - name: Install latest Rust toolchain
@@ -497,7 +497,7 @@ jobs:
   pypi_test_taplo_cli:
     name: Test python wheels
     needs: ["pypi_build_taplo_cli", "build_cli_linux_musl"]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.fleet-runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -505,6 +505,13 @@ jobs:
           - windows-latest
           - ubuntu-latest
           - macos-latest
+        include:
+          - os: windows-latest
+            fleet-runner: ai-fleet-windows
+          - os: ubuntu-latest
+            fleet-runner: ai-fleet-amd64
+          - os: macos-latest
+            fleet-runner: macos-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -519,7 +526,7 @@ jobs:
 
   pypi_publish_taplo_cli:
     name: PyPI publish taplo
-    runs-on: ubuntu-latest
+    runs-on: ai-fleet-amd64
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/release-taplo-cli-0')
     needs: ["pypi_test_taplo_cli"]
     permissions:
